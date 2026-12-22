@@ -2,7 +2,9 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Prefetch
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
 from .chart import build_chart
@@ -11,6 +13,7 @@ from .models import Fixture, Match
 from .parser import parse_report
 from .services import save_report
 from .stats import our_player_stats
+from .versioning import get_version_info
 
 PLAYER_RELATED = ("home_p1", "home_p2", "away_p1", "away_p2")
 
@@ -113,3 +116,19 @@ def report_upload(request):
                 )
                 return redirect("fixture_detail", pk=fixture.pk)
     return render(request, "core/report_upload.html", ctx)
+
+
+@never_cache
+def version(request):
+    v = get_version_info()
+    if request.GET.get("format") == "json":
+        return JsonResponse(
+            {
+                "commit": v["commit"],
+                "message": v["message"],
+                "committed_at": v["committed_at"].isoformat() if v["committed_at"] else None,
+                "deployed_at": v["deployed_at"].isoformat(),
+                "deployed_label": v["deployed_label"],
+            }
+        )
+    return render(request, "core/version.html", {"v": v})

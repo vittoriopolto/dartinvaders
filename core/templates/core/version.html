@@ -1,0 +1,24 @@
+{% extends "core/base.html" %}
+{% block title %}Versione - DartsInvaders{% endblock %}
+{% block content %}
+<h1>Versione online</h1>
+<p class="sub">Il commit in uso su questo sito.</p>
+
+<div class="table-wrap">
+  <table class="match">
+    <tbody>
+      <tr>
+        <td>Commit</td>
+        <td>
+          {% if v.commit %}
+            {% if v.commit_url %}<a href="{{ v.commit_url }}">{{ v.short }}</a>{% else %}{{ v.short }}{% endif %}
+          {% else %}sconosciuto{% endif %}
+        </td>
+      </tr>
+      {% if v.message %}<tr><td>Messaggio</td><td>{{ v.message }}</td></tr>{% endif %}
+      {% if v.committed_at %}<tr><td>Data del commit</td><td>{{ v.committed_at|date:"d/m/Y H:i" }}</td></tr>{% endif %}
+      <tr><td>{{ v.deployed_label }}</td><td>{{ v.deployed_at|date:"d/m/Y H:i:s" }}</td></tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}
