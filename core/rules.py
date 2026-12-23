@@ -25,3 +25,14 @@ def team_points(home_sets, away_sets, home_legs, away_legs):
     if home_legs < away_legs:
         return (1, 2)
     return (1, 1)
+
+
+# PPP (punti per partita): in una partita un giocatore può fare al massimo
+# 18 punti (4 singoli + 2 doppi, 3 punti ciascuno) e li riportiamo su una scala da 3.
+MAX_FIXTURE_POINTS = 18
+MAX_PPP = 3
+
+
+def ppp(points):
+    """Punti fatti in una partita riportati su scala 3 (18 punti = 3,00)."""
+    return points * MAX_PPP / MAX_FIXTURE_POINTS

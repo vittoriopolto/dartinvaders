@@ -126,9 +126,9 @@ table.match td.lose { color: var(--dim); }
 .login { max-width: 380px; margin: 40px auto; }
 
 /* Classifica a fisarmonica */
-.board { min-width: 640px; }
+.board { min-width: 720px; }
 .board-head, .board summary {
-  display: grid; grid-template-columns: 34px 1fr 64px 108px 108px 150px;
+  display: grid; grid-template-columns: 34px 1fr 64px 64px 108px 108px 150px;
   align-items: center; gap: 0 8px; padding: 10px 10px;
 }
 .board-head { color: var(--dim); font-size: 15px; border-bottom: 1px solid var(--line); }
@@ -170,3 +170,11 @@ svg.chart a:hover .dot { fill: var(--saber); }
   .edit-row .code, .edit-row .stack:first-of-type { grid-column: 1 / -1; }
   .edit-row .stack:last-of-type { grid-column: 1 / -1; }
 }
+
+/* PPP, selettore campionato, tabelle giocatori della partita */
+.ppp { font-family: var(--display); font-weight: 700; color: #fff; }
+.ppp-note { display: block; font-size: 15px; }
+.champ-pick { margin: 0 0 14px; }
+table.pstats { min-width: 0; }
+table.pstats th:nth-child(n+2), table.pstats td:nth-child(n+2) { text-align: right; white-space: nowrap; }
+.dim { color: var(--dim); }

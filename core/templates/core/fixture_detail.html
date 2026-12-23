@@ -26,4 +26,25 @@
 
 <h2>Doppi</h2>
 {% include "core/_matches.html" with matches=doubles %}
+
+{% for team, side, rows in tables %}
+<h2>{{ team }} - {{ side }}</h2>
+<div class="table-wrap">
+  <table class="pstats">
+    <thead><tr><th>Giocatore</th><th>Set vinti</th><th>Leg vinti</th><th>PPP</th></tr></thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td>{{ r.player.name }}</td>
+        <td>{{ r.won }} / {{ r.played }} <span class="dim">({{ r.pct|floatformat:0 }}%)</span></td>
+        <td>{{ r.legs_won }} / {{ r.legs_played }} <span class="dim">({{ r.legs_pct|floatformat:0 }}%)</span></td>
+        <td class="ppp">{{ r.ppp|floatformat:2 }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="4" class="dim">Nessun dato.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endfor %}
 {% endblock %}

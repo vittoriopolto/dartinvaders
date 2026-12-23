@@ -9,20 +9,33 @@ from django.views.decorators.http import require_POST
 
 from .chart import build_chart
 from .forms import FixtureForm, MatchFormSet
-from .models import Fixture, Match
+from .models import Championship, Fixture, Match
 from .parser import parse_report
 from .services import save_report
-from .stats import our_player_stats
+from .aggregate import fixture_tables
+from .stats import current_championship, our_player_stats
 from .versioning import get_version_info
 
 PLAYER_RELATED = ("home_p1", "home_p2", "away_p1", "away_p2")
 
 
 def home(request):
+    championships = list(Championship.objects.filter(fixtures__isnull=False).distinct())
+    selected = current_championship()
+    choice = request.GET.get("c", "")
+    if choice == "all":
+        selected = None
+    elif choice.isdigit():
+        selected = next((c for c in championships if c.pk == int(choice)), selected)
     return render(
         request,
         "core/home.html",
-        {"stats": our_player_stats(), "our_team": settings.OUR_TEAM_NAME},
+        {
+            "stats": our_player_stats(selected),
+            "our_team": settings.OUR_TEAM_NAME,
+            "championships": championships,
+            "selected": selected,
+        },
     )
 
 
@@ -33,6 +46,7 @@ def fixture_list(request):
         .order_by("championship__name", "-date", "-number")
     )
     ours = settings.OUR_TEAM_NAME.lower()
+    current = current_championship()
     raw = []
     for f in fixtures:
         f.outcome = f.result_for(settings.OUR_TEAM_NAME)
@@ -42,6 +56,8 @@ def fixture_list(request):
         elif f.away_team.name.lower() == ours:
             won, lost, opponent = t["away_sets"], t["home_sets"], f.home_team.name
         else:
+            continue
+        if current and f.championship_id != current.pk:  # il grafico riguarda il campionato in corso
             continue
         raw.append({"id": f.pk, "turn": f.turn, "date": f.date, "won": won, "lost": lost, "opponent": opponent})
     return render(
@@ -59,6 +75,7 @@ def fixture_detail(request, pk):
         pk=pk,
     )
     matches = list(fixture.matches.all())
+    tables = fixture_tables(matches)
     return render(
         request,
         "core/fixture_detail.html",
@@ -67,6 +84,10 @@ def fixture_detail(request, pk):
             "singles": [m for m in matches if m.kind == Match.SINGLE],
             "doubles": [m for m in matches if m.kind == Match.DOUBLE],
             "outcome": fixture.result_for(settings.OUR_TEAM_NAME),
+            "tables": [
+                (fixture.home_team.name, "Squadra casa", tables["home"]),
+                (fixture.away_team.name, "Squadra ospite", tables["away"]),
+            ],
         },
     )
 

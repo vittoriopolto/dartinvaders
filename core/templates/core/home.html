@@ -1,13 +1,24 @@
 {% extends "core/base.html" %}
 {% block content %}
 <h1>{{ our_team }}</h1>
-<p class="sub">Classifica dei giocatori. Tocca un nome per vedere le sue partite.</p>
+<p class="sub">Classifica dei giocatori. Tocca un nome per vedere le sue partite.
+  <span class="ppp-note">PPP = punti per partita su scala 3 (18 punti = 3).</span></p>
+
+{% if championships|length > 1 %}
+<form class="champ-pick" method="get">
+  <select name="c" onchange="this.form.submit()" aria-label="Campionato">
+    {% for c in championships %}<option value="{{ c.pk }}"{% if c == selected %} selected{% endif %}>{{ c.name }}</option>{% endfor %}
+    <option value="all"{% if not selected %} selected{% endif %}>Tutti i campionati</option>
+  </select>
+  <noscript><button class="btn">Vai</button></noscript>
+</form>
+{% endif %}
 
 {% if stats %}
 <div class="table-wrap">
   <div class="board">
     <div class="board-head">
-      <span>#</span><span>Giocatore</span><span>Punti</span>
+      <span>#</span><span>Giocatore</span><span>Punti</span><span>PPP</span>
       <span>Match vinti</span><span>Leg vinti</span><span>% match vinti</span>
     </div>
 
@@ -17,6 +28,7 @@
         <span>{{ forloop.counter }}</span>
         <span class="name">{{ s.player.name }}</span>
         <span class="pts">{{ s.points }}</span>
+        <span class="ppp">{{ s.ppp|floatformat:2 }}</span>
         <span>{{ s.won }} / {{ s.played }}</span>
         <span>{{ s.legs_won }} / {{ s.legs_played }}</span>
         <span>{{ s.pct|floatformat:0 }}%<span class="split"><i style="width: {{ s.pct|floatformat:'0u' }}%"></i></span></span>
@@ -25,7 +37,7 @@
       <div class="drill">
         <table>
           <thead>
-            <tr><th>Partita</th><th>Avversario</th><th>Punti</th><th>Match vinti</th><th>Leg vinti</th><th>% match</th></tr>
+            <tr><th>Partita</th><th>Avversario</th><th>Punti</th><th>PPP</th><th>Match vinti</th><th>Leg vinti</th><th>% match</th></tr>
           </thead>
           <tbody>
             {% for f in s.fixtures %}
@@ -36,6 +48,7 @@
               </td>
               <td>{{ f.opponent.name }}</td>
               <td class="pts">{{ f.points }}</td>
+              <td class="ppp">{{ f.ppp|floatformat:2 }}</td>
               <td>{{ f.won }} / {{ f.played }}</td>
               <td>{{ f.legs_won }} / {{ f.legs_played }}</td>
               <td>{{ f.pct|floatformat:0 }}%</td>
