@@ -50,9 +50,9 @@ def player_stats(matches, our_team_id):
         fixtures = list(s["fixtures"].values())
         for f in fixtures:
             f["pct"] = _pct(f["won"], f["played"])
-            f["ppp"] = round(ppp(f["points"]), 2)
+            f["ppp"] = round(ppp(f["points"], f["played"]), 2)
         # media del campionato: media dei PPP delle partite a cui ha partecipato
-        s["ppp"] = round(sum(ppp(f["points"]) for f in fixtures) / len(fixtures), 2) if fixtures else 0
+        s["ppp"] = round(sum(ppp(f["points"], f["played"]) for f in fixtures) / len(fixtures), 2) if fixtures else 0
         fixtures.sort(key=lambda f: (f["fixture"].date or datetime.date.min, f["fixture"].number))
         s["fixtures"] = fixtures
     rows.sort(key=lambda s: (-s["points"], -s["pct"], s["player"].name))
@@ -80,7 +80,7 @@ def fixture_tables(matches):
         for s in rows:
             s["pct"] = _pct(s["won"], s["played"])
             s["legs_pct"] = _pct(s["legs_won"], s["legs_played"])
-            s["ppp"] = round(ppp(s["points"]), 2)
+            s["ppp"] = round(ppp(s["points"], s["played"]), 2)
         rows.sort(key=lambda s: (-s["ppp"], s["player"].name))
         out[side] = rows
     return out
